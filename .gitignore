@@ -25,3 +25,6 @@ replay_pid*
 
 # Compiled output folder
 out/
+
+# Save file the program creates by itself
+assignments.csv

@@ -7,9 +7,14 @@ import java.util.ArrayList;
  */
 public class AssignmentTracker {
     public static void main(String[] args) {
-        ArrayList<Assignment> assignments = new ArrayList<>();
-        boolean running = true;
+        ArrayList<Assignment> assignments = AssignmentStorage.load();
+        if (assignments.isEmpty()) {
+            IO.println("No saved assignments yet. Starting with an empty list.");
+        } else {
+            IO.println("Loaded " + assignments.size() + " saved assignments.");
+        }
 
+        boolean running = true;
         while (running) {
             printMenu();
             // I compare the choice as text instead of turning it into a number.
@@ -46,12 +51,31 @@ public class AssignmentTracker {
     }
 
     private static void addAssignment(ArrayList<Assignment> assignments) {
-        String course = IO.readln("Course (example: CS 193): ").trim();
-        String name = IO.readln("Assignment name: ").trim();
+        String course = readText("Course (example: CS 193): ");
+        String name = readText("Assignment name: ");
         LocalDate dueDate = readDate();
 
         assignments.add(new Assignment(course, name, dueDate, false));
+        // I save right after every change so nothing is lost if the
+        // program is closed without choosing Exit.
+        AssignmentStorage.save(assignments);
         IO.println("Added: " + name);
+    }
+
+    // Keeps asking until the user types something. Commas are not allowed because
+    // the save file uses commas to separate the parts of each assignment, so a comma
+    // in a name would break that line when the file is loaded again.
+    private static String readText(String prompt) {
+        while (true) {
+            String input = IO.readln(prompt).trim();
+            if (input.isEmpty()) {
+                IO.println("This cannot be empty. Please type something.");
+            } else if (input.contains(",")) {
+                IO.println("Please do not use commas.");
+            } else {
+                return input;
+            }
+        }
     }
 
     // Keeps asking until the user types a real date, so one typo does not crash the program.
@@ -107,6 +131,7 @@ public class AssignmentTracker {
             IO.println(assignment.getName() + " is already marked as completed.");
         } else {
             assignment.markCompleted();
+            AssignmentStorage.save(assignments);
             IO.println("Marked as completed: " + assignment.getName());
         }
     }
