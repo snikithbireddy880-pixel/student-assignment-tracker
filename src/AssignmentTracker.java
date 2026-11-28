@@ -23,6 +23,8 @@ public class AssignmentTracker {
                 viewAllAssignments(assignments);
             } else if (choice.equals("3")) {
                 markAssignmentCompleted(assignments);
+            } else if (choice.equals("4")) {
+                viewUpcomingDeadlines(assignments);
             } else if (choice.equals("0")) {
                 running = false;
                 IO.println("Goodbye!");
@@ -38,6 +40,7 @@ public class AssignmentTracker {
         IO.println("1. Add an assignment");
         IO.println("2. View all assignments");
         IO.println("3. Mark an assignment as completed");
+        IO.println("4. View upcoming deadlines");
         // Exit is 0 so I can add new options later without changing the other numbers.
         IO.println("0. Exit");
     }
@@ -105,6 +108,39 @@ public class AssignmentTracker {
         } else {
             assignment.markCompleted();
             IO.println("Marked as completed: " + assignment.getName());
+        }
+    }
+
+    private static void viewUpcomingDeadlines(ArrayList<Assignment> assignments) {
+        // I build a new list instead of changing the main one, so the numbers in
+        // "View all assignments" stay the same.
+        ArrayList<Assignment> upcoming = new ArrayList<>();
+
+        for (Assignment assignment : assignments) {
+            // Finished assignments are skipped because the student does not
+            // need to worry about their deadlines anymore.
+            if (!assignment.isCompleted()) {
+                // Instead of sorting at the end, I put each assignment in the right
+                // spot as I go. I move forward past every assignment that is due on
+                // or before this one, then insert it there. This keeps the list in
+                // order from soonest to latest the whole time.
+                LocalDate dueDate = assignment.getDueDate();
+                int position = 0;
+                while (position < upcoming.size() && !upcoming.get(position).getDueDate().isAfter(dueDate)) {
+                    position++;
+                }
+                upcoming.add(position, assignment);
+            }
+        }
+
+        if (upcoming.isEmpty()) {
+            IO.println("You have no unfinished assignments. Nice work!");
+            return;
+        }
+
+        IO.println("Upcoming deadlines (soonest first):");
+        for (Assignment assignment : upcoming) {
+            IO.println("- " + assignment);
         }
     }
 }
