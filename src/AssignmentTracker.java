@@ -54,8 +54,9 @@ public class AssignmentTracker {
         String course = readText("Course (example: CS 193): ");
         String name = readText("Assignment name: ");
         LocalDate dueDate = readDate();
+        String priority = readPriority();
 
-        assignments.add(new Assignment(course, name, dueDate, false));
+        assignments.add(new Assignment(course, name, dueDate, priority, false));
         // I save right after every change so nothing is lost if the
         // program is closed without choosing Exit.
         AssignmentStorage.save(assignments);
@@ -86,6 +87,24 @@ public class AssignmentTracker {
                 return LocalDate.parse(input);
             } catch (DateTimeParseException e) {
                 IO.println("That is not a valid date. Use the format YYYY-MM-DD, like 2026-12-06.");
+            }
+        }
+    }
+
+    // Keeps asking until the user types high, medium, or low. Any mix of upper and
+    // lower case works, but I always store it the same way ("High", "Medium", "Low")
+    // so the same word is saved in the file every time.
+    private static String readPriority() {
+        while (true) {
+            String input = IO.readln("Priority (high, medium, or low): ").trim().toLowerCase();
+            if (input.equals("high")) {
+                return "High";
+            } else if (input.equals("medium")) {
+                return "Medium";
+            } else if (input.equals("low")) {
+                return "Low";
+            } else {
+                IO.println("Please type high, medium, or low.");
             }
         }
     }
