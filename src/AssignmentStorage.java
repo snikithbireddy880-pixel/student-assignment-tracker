@@ -48,18 +48,32 @@ public class AssignmentStorage {
         return assignments;
     }
 
-    // Turns one line like "CS 193,Final project,2026-12-06,false" into an Assignment.
+    // Turns one line like "CS 193,Final project,2026-12-06,false,High" into an Assignment.
     // Returns null if the line is broken, so one bad line does not stop the
     // rest of the file from loading.
     private static Assignment parseLine(String line) {
         String[] parts = line.split(",");
-        if (parts.length != 4) {
+
+        // Files saved before I added priority levels only have 4 parts.
+        // I still load those lines and give them Medium priority, so an
+        // older save file keeps working after this update.
+        String priority;
+        if (parts.length == 4) {
+            priority = "Medium";
+        } else if (parts.length == 5) {
+            priority = parts[4];
+        } else {
             return null;
         }
+
+        if (!priority.equals("High") && !priority.equals("Medium") && !priority.equals("Low")) {
+            return null;
+        }
+
         try {
             LocalDate dueDate = LocalDate.parse(parts[2]);
             boolean completed = Boolean.parseBoolean(parts[3]);
-            return new Assignment(parts[0], parts[1], dueDate, completed);
+            return new Assignment(parts[0], parts[1], dueDate, priority, completed);
         } catch (DateTimeParseException e) {
             return null;
         }
@@ -72,8 +86,11 @@ public class AssignmentStorage {
         try {
             PrintWriter writer = new PrintWriter(new FileWriter(FILE_NAME));
             for (Assignment assignment : assignments) {
+                // Priority goes at the end of the line, so older lines that do not
+                // have it are just missing the last part (see parseLine).
                 writer.println(assignment.getCourse() + "," + assignment.getName() + ","
-                        + assignment.getDueDate() + "," + assignment.isCompleted());
+                        + assignment.getDueDate() + "," + assignment.isCompleted() + ","
+                        + assignment.getPriority());
             }
             // The text is not fully written to the file until the writer is closed,
             // so this line is needed or the save file could end up empty.

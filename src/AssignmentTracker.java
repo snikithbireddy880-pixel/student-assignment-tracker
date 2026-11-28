@@ -30,6 +30,8 @@ public class AssignmentTracker {
                 markAssignmentCompleted(assignments);
             } else if (choice.equals("4")) {
                 viewUpcomingDeadlines(assignments);
+            } else if (choice.equals("5")) {
+                viewByPriority(assignments);
             } else if (choice.equals("0")) {
                 running = false;
                 IO.println("Goodbye!");
@@ -46,6 +48,7 @@ public class AssignmentTracker {
         IO.println("2. View all assignments");
         IO.println("3. Mark an assignment as completed");
         IO.println("4. View upcoming deadlines");
+        IO.println("5. View unfinished assignments by priority");
         // Exit is 0 so I can add new options later without changing the other numbers.
         IO.println("0. Exit");
     }
@@ -54,8 +57,9 @@ public class AssignmentTracker {
         String course = readText("Course (example: CS 193): ");
         String name = readText("Assignment name: ");
         LocalDate dueDate = readDate();
+        String priority = readPriority();
 
-        assignments.add(new Assignment(course, name, dueDate, false));
+        assignments.add(new Assignment(course, name, dueDate, priority, false));
         // I save right after every change so nothing is lost if the
         // program is closed without choosing Exit.
         AssignmentStorage.save(assignments);
@@ -86,6 +90,24 @@ public class AssignmentTracker {
                 return LocalDate.parse(input);
             } catch (DateTimeParseException e) {
                 IO.println("That is not a valid date. Use the format YYYY-MM-DD, like 2026-12-06.");
+            }
+        }
+    }
+
+    // Keeps asking until the user types high, medium, or low. Any mix of upper and
+    // lower case works, but I always store it the same way ("High", "Medium", "Low")
+    // so the same word is saved in the file every time.
+    private static String readPriority() {
+        while (true) {
+            String input = IO.readln("Priority (high, medium, or low): ").trim().toLowerCase();
+            if (input.equals("high")) {
+                return "High";
+            } else if (input.equals("medium")) {
+                return "Medium";
+            } else if (input.equals("low")) {
+                return "Low";
+            } else {
+                IO.println("Please type high, medium, or low.");
             }
         }
     }
@@ -166,6 +188,26 @@ public class AssignmentTracker {
         IO.println("Upcoming deadlines (soonest first):");
         for (Assignment assignment : upcoming) {
             IO.println("- " + assignment);
+        }
+    }
+
+    private static void viewByPriority(ArrayList<Assignment> assignments) {
+        // I go through the whole list once for each priority level, starting with
+        // High. This prints the most important unfinished work first without
+        // having to sort or change the main list.
+        String[] levels = {"High", "Medium", "Low"};
+        for (String level : levels) {
+            IO.println(level + " priority:");
+            boolean foundAny = false;
+            for (Assignment assignment : assignments) {
+                if (!assignment.isCompleted() && assignment.getPriority().equals(level)) {
+                    IO.println("- " + assignment);
+                    foundAny = true;
+                }
+            }
+            if (!foundAny) {
+                IO.println("- (nothing)");
+            }
         }
     }
 }
