@@ -30,6 +30,8 @@ public class AssignmentTracker {
                 markAssignmentCompleted(assignments);
             } else if (choice.equals("4")) {
                 viewUpcomingDeadlines(assignments);
+            } else if (choice.equals("5")) {
+                viewByPriority(assignments);
             } else if (choice.equals("0")) {
                 running = false;
                 IO.println("Goodbye!");
@@ -46,6 +48,7 @@ public class AssignmentTracker {
         IO.println("2. View all assignments");
         IO.println("3. Mark an assignment as completed");
         IO.println("4. View upcoming deadlines");
+        IO.println("5. View unfinished assignments by priority");
         // Exit is 0 so I can add new options later without changing the other numbers.
         IO.println("0. Exit");
     }
@@ -185,6 +188,26 @@ public class AssignmentTracker {
         IO.println("Upcoming deadlines (soonest first):");
         for (Assignment assignment : upcoming) {
             IO.println("- " + assignment);
+        }
+    }
+
+    private static void viewByPriority(ArrayList<Assignment> assignments) {
+        // I go through the whole list once for each priority level, starting with
+        // High. This prints the most important unfinished work first without
+        // having to sort or change the main list.
+        String[] levels = {"High", "Medium", "Low"};
+        for (String level : levels) {
+            IO.println(level + " priority:");
+            boolean foundAny = false;
+            for (Assignment assignment : assignments) {
+                if (!assignment.isCompleted() && assignment.getPriority().equals(level)) {
+                    IO.println("- " + assignment);
+                    foundAny = true;
+                }
+            }
+            if (!foundAny) {
+                IO.println("- (nothing)");
+            }
         }
     }
 }
