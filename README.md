@@ -152,4 +152,4 @@ ENGL 106,Essay draft,2026-12-01,false,Low
 
 ## Demo
 
-Video walkthrough: 
+Video walkthrough: https://youtu.be/mi8jTJjsvik
